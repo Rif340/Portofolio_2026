@@ -1,0 +1,12 @@
+name: arif-portfolio
+
+services:
+  portfolio:
+    build: .
+    ports:
+      - "${PORTFOLIO_BIND:-127.0.0.1}:${PORTFOLIO_PORT:-8765}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/project/umkm-gandoang"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

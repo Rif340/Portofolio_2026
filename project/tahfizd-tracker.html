@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tahfizd Tracker &#8212; Arif&#39;s Folio</title>
+  <meta name="theme-color" content="#0a0b14">
+  <link rel="stylesheet" href="project-detail.css?v=20261128k">
+</head>
+<body data-proj-id="tahfizd-tracker">
+  <div class="proj-bg-stage" aria-hidden="true"><div class="proj-bg-orb"></div></div>
+
+  <!-- pembungkus utama halaman detail -->
+  <div class="proj-shell">
+
+    <!-- baris atas: tombol back dan breadcrumb -->
+    <header class="proj-topbar">
+      <button type="button" class="proj-back-btn" id="projBackBtn" aria-label="Kembali ke halaman Projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back
+      </button>
+
+      <nav class="proj-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html" id="projBreadcrumbHome">Projects</a>
+        <span class="sep" aria-hidden="true">›</span>
+        <span class="current" id="projBreadcrumbName">Tahfizd Tracker</span>
+      </nav>
+    </header>
+    <!-- akhir baris atas -->
+
+    <!-- konten utama dua kolom -->
+    <main class="proj-main" id="projLayout">
+
+      <!-- kolom kiri informasi proyek -->
+      <div class="proj-col-left" id="projInfo">
+        <h1 class="proj-title" id="projTitle">Memuat...</h1>
+
+        <div>
+          <p class="proj-desc" id="projShortDesc"></p>
+          <p class="proj-long-desc" id="projLongDesc"></p>
+          <button type="button" class="proj-toggle-btn" id="projToggleBtn" aria-expanded="false" hidden>
+            Lihat selengkapnya
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <section class="proj-demo" aria-labelledby="projDemoHeading">
+          <h2 class="proj-tech-heading" id="projDemoHeading">Akun Testing</h2>
+          <p>Gunakan email, NIP/NISN, dan password dari salah satu akun demo untuk masuk ke Tahfizd Tracker.</p>
+          <div class="proj-demo-scroll" role="region" aria-labelledby="projDemoHeading" tabindex="0">
+            <table class="proj-demo-table" aria-labelledby="projDemoHeading">
+              <thead>
+                <tr>
+                  <th scope="col">Nama Lengkap</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">NIP/NISN</th>
+                  <th scope="col">Password</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Ino S.Kom</th><td>Admin</td><td><code>ino@gmail.com</code></td><td><code>1234</code></td><td><code>admin123</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">OlaOla</th><td>Admin</td><td><code>Ola@gmail.com</code></td><td><code>7890</code></td><td><code>admin123</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Belinda Blanche, S.Kom</th><td>Guru</td><td><code>belindablache@gmail.com</code></td><td><code>0001</code></td><td><code>guru123</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Gibran Subianto</th><td>Murid</td><td><code>gibransubianto@gmail.com</code></td><td><code>0003</code></td><td><code>murid123</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Idrian Lionberg</th><td>Murid</td><td><code>idrianlionberg@gmail.com</code></td><td><code>0002</code></td><td><code>murid123</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Yuri Briol</th><td>Murid</td><td><code>YuriBriol@gmail.com</code></td><td><code>0007</code></td><td><code>murid123</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Logan Mclain</th><td>Murid</td><td><code>LoganMclain@gmail.com</code></td><td><code>0004</code></td><td><code>murid123</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Knox Von Reinhafer</th><td>Murid</td><td><code>siapaaja@gmail.com</code></td><td><code>0006</code></td><td><code>murid123</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="proj-tech-wrap">
+          <div class="proj-tech-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            Technologies Used
+          </div>
+          <div class="proj-tech-pills" id="projTechPills"></div>
+        </div>
+      </div>
+      <!-- akhir kolom kiri informasi proyek -->
+
+      <!-- kolom kanan carousel gambar dan tiga tombol aksi di bawahnya -->
+      <div class="proj-col-right">
+        <div class="proj-carousel-wrap">
+          <div class="proj-carousel" id="projCarousel" role="region" aria-label="Screenshot proyek" aria-roledescription="carousel" tabindex="0">
+            <div class="proj-carousel-track" id="projCarouselTrack"></div>
+          </div>
+
+          <button type="button" class="proj-carousel-arrow prev" id="projPrevBtn" aria-label="Gambar sebelumnya" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+
+          <button type="button" class="proj-carousel-arrow next" id="projNextBtn" aria-label="Gambar berikutnya" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- titik indikator di bawah gambar -->
+        <div class="proj-carousel-dots" id="projCarouselDots"></div>
+
+        <!-- tiga tombol aksi di bawah carousel -->
+        <div class="proj-actions" id="projActions"></div>
+      </div>
+      <!-- akhir kolom kanan carousel -->
+
+    </main>
+
+    <div id="projNotFound" class="proj-not-found" hidden><p>Proyek tidak ditemukan.</p></div>
+  </div>
+
+  <script src="project-detail.js?v=20261129b"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+**
+!.htaccess
+!/*.html
+!/*.css
+!/*.js
+!favicon.ico
+!assets/
+!assets/**
+!fonts/
+!fonts/**
+!project/
+!project/**
+!testing/
+!testing/**
+!vendor/
+!vendor/**

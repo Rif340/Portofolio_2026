@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testing — Gallery 3D Scroll + Infinite Drag (Annakurilets Style)</title>
+  <style>
+    :root {
+      --cream: #f3e0ca;
+      --ink: #1c1411;
+      --muted: rgba(28, 20, 17, 0.55);
+      --accent: #ef5533;
+      --line: rgba(28, 20, 17, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      overflow-x: clip;
+    }
+
+    /* Floating testing toolbar */
+    .test-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 250, 244, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(28, 20, 17, 0.12);
+      box-shadow: 0 6px 20px rgba(28, 20, 17, 0.08);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .test-bar strong { color: var(--ink); font-weight: 700; }
+    .test-bar .sep { width: 1px; height: 14px; background: var(--line); }
+    .test-bar button,
+    .test-bar a {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .test-bar button:hover,
+    .test-bar a:hover { background: rgba(239, 85, 51, 0.12); }
+
+    /* =================================================================
+       GALLERY SECTION — 3D scroll tunnel + Exact Annakurilets Infinite Drag
+       ================================================================= */
+    .gallery-sec {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 220vh;
+      background: #f3e0ca;
+      overflow: clip;
+      user-select: none;
+    }
+    .gallery-topo {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: clip;
+    }
+    .gallery-topo canvas {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      display: block;
+    }
+    .gallery-sticky {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100svh;
+      overflow: hidden;
+      background: transparent;
+      color: #18181b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      z-index: 10;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    .gallery-sticky.is-dragging {
+      cursor: grabbing;
+    }
+    .gallery-cue {
+      pointer-events: none;
+      position: absolute;
+      bottom: 1.75rem;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(28, 20, 17, 0.52);
+    }
+    .gallery-cue-line {
+      width: 1px;
+      height: 1.25rem;
+      background: rgba(28, 20, 17, 0.28);
+    }
+    .gallery-cards {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+    .gallery-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      aspect-ratio: 4/5;
+      will-change: transform, opacity;
+      user-select: none;
+      cursor: inherit;
+      opacity: 0;
+    }
+    .gallery-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f4f4f5;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+      transition: box-shadow 0.3s ease;
+    }
+    .gallery-card:hover .gallery-card-inner {
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.2);
+    }
+    .gallery-card-zoom {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gallery-card:hover .gallery-card-zoom {
+      transform: scale(1.04);
+    }
+    .gallery-card-zoom img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    @media (max-width: 767px) {
+      .gallery-sticky {
+        perspective: 900px;
+      }
+      .test-bar {
+        max-width: calc(100vw - 24px);
+        overflow-x: auto;
+        font-size: 11px;
+        gap: 8px;
+        padding: 6px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="test-bar">
+    <strong>Testing Gallery</strong>
+    <span class="sep"></span>
+    <span>Scroll 3D + Infinite Drag</span>
+    <span class="sep"></span>
+    <button type="button" id="resetDragBtn">Reset Posisi</button>
+    <a href="index.html">Tab Demos</a>
+    <a href="../index.html#gallery">← Portfolio Asli</a>
+  </div>
+
+  <!-- ===== GALLERY SECTION ===== -->
+  <section class="gallery-sec" id="gallery">
+    <div class="gallery-topo" aria-hidden="true">
+      <canvas id="galleryTopoCanvas"></canvas>
+    </div>
+
+    <div class="gallery-sticky" id="galleryStage">
+      <div class="gallery-cue" id="galleryCue" aria-hidden="true">
+        <span>Scroll atau Drag Bebas</span>
+        <div class="gallery-cue-line"></div>
+      </div>
+
+      <div class="gallery-cards" id="galleryCards">
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/1c62c5595ecfd06584b886fe295cb1b59f05e1cbb4e360257b7e945387370a0f.png" alt="Gallery photo 1" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/c045e0d4729732deb46c877df98d6b9a3d1f99a327ac6a4403cb6c9b038a2d35.png" alt="Gallery photo 2" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/94a107e2d9ec01d242fa23a4db9f5fe4b17346eac05c0818b673ba558cfec42a.jpg" alt="Gallery photo 3" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/fe3f68cec0c8eb95376be444eb405b8e6e8b65dfa0b017412e32197dca0acc6e.jpg" alt="Gallery photo 4" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/1c62c5595ecfd06584b886fe295cb1b59f05e1cbb4e360257b7e945387370a0f.png" alt="Gallery photo 5" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/c045e0d4729732deb46c877df98d6b9a3d1f99a327ac6a4403cb6c9b038a2d35.png" alt="Gallery photo 6" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/9d796d4601d379f46c07edd90ac1f202ce73a4fe3690d211b8c8d2072e9b03e8.jpg" alt="Gallery photo 7" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/6c8b2c993e27778d6224cbfa9420b739a123699e057a569ace910c740bb21eb3.jpg" alt="Gallery photo 8" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gallery-card-inner">
+            <div class="gallery-card-zoom"><img src="../assets/1c62c5595ecfd06584b886fe295cb1b59f05e1cbb4e360257b7e945387370a0f.png" alt="Gallery photo 9" loading="eager" decoding="async" draggable="false"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+      /* -----------------------------------------------------------------
+         1. WebGL Topographic Contour Background
+         ----------------------------------------------------------------- */
+      const initTopo = (canvasId, hostSec, customOpts = {}) => {
+        const canvas = document.getElementById(canvasId);
+        const host = canvas?.parentElement;
+        if (!canvas || !host) return;
+
+        const OPTS = {
+          lineColor: [0.66, 0.54, 0.43],
+          lineOpacity: 0.42,
+          levels: 14,
+          speed: 0.4,
+          scale: 1.0,
+          range: 0.95,
+          ...customOpts
+        };
+
+        const gl = canvas.getContext('webgl', {
+          premultipliedAlpha: true,
+          preserveDrawingBuffer: true,
+          antialias: false
+        });
+        if (!gl || !gl.getExtension('OES_standard_derivatives')) return;
+
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          if (!sh) return null;
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+          return sh;
+        };
+
+        const vs = compile(gl.VERTEX_SHADER, `
+          attribute vec2 position;
+          void main() { gl_Position = vec4(position, 0.0, 1.0); }
+        `);
+        const fs = compile(gl.FRAGMENT_SHADER, `
+          #extension GL_OES_standard_derivatives : enable
+          precision highp float;
+          uniform vec2 size;
+          uniform float dpr;
+          uniform float feature;
+          uniform float z;
+          uniform float uStep;
+          uniform float range;
+          uniform vec3 color;
+          uniform float lineOpacity;
+
+          vec3 mod289v(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+          float mod289f(float x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+          float perm(float x) { return mod289f(((x * 34.0) + 10.0) * x); }
+
+          float grad(float hash, float x, float y, float z) {
+            float h = floor(fract(hash * (1.0 / 16.0)) * 16.0);
+            float u = h < 8.0 ? x : y;
+            float v = h < 4.0 ? y : (h == 12.0 || h == 14.0 ? x : z);
+            float s1 = fract(h * 0.5) < 0.25 ? u : -u;
+            float s2 = fract(floor(h * 0.5) * 0.5) < 0.25 ? v : -v;
+            return s1 + s2;
+          }
+
+          float noise(vec3 p) {
+            vec3 cell = mod289v(floor(p));
+            vec3 f = fract(p);
+            vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+            float A = perm(cell.x) + cell.y;
+            float AA = perm(A) + cell.z;
+            float AB = perm(A + 1.0) + cell.z;
+            float B = perm(cell.x + 1.0) + cell.y;
+            float BA = perm(B) + cell.z;
+            float BB = perm(B + 1.0) + cell.z;
+            return mix(
+              mix(
+                mix(grad(perm(AA), f.x, f.y, f.z), grad(perm(BA), f.x - 1.0, f.y, f.z), u.x),
+                mix(grad(perm(AB), f.x, f.y - 1.0, f.z), grad(perm(BB), f.x - 1.0, f.y - 1.0, f.z), u.x),
+                u.y
+              ),
+              mix(
+                mix(grad(perm(AA + 1.0), f.x, f.y, f.z - 1.0), grad(perm(BA + 1.0), f.x - 1.0, f.y, f.z - 1.0), u.x),
+                mix(grad(perm(AB + 1.0), f.x, f.y - 1.0, f.z - 1.0), grad(perm(BB + 1.0), f.x - 1.0, f.y - 1.0, f.z - 1.0), u.x),
+                u.y
+              ),
+              u.z
+            );
+          }
+
+          void main() {
+            vec2 point = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / dpr;
+            vec2 n = point / feature;
+            float value = noise(vec3(n, z)) * 1.1 + noise(vec3(n * 2.1, z * 1.7)) * 0.45;
+            float level = (value + range) / uStep;
+            float nearest = floor(level + 0.5);
+            float slope = length(vec2(dFdx(level), dFdy(level)));
+            float pixels = abs(level - nearest) / max(slope, 1e-6);
+            bool major = mod(nearest, 5.0) == 0.0;
+            float width = max(1.0, (major ? 1.5 : 1.0) * dpr);
+            float alpha = slope > 1e-6 ? clamp(width * 0.5 + 0.5 - pixels, 0.0, 1.0) * (major ? 0.85 : 0.4) * lineOpacity : 0.0;
+            gl_FragColor = vec4(color * alpha, alpha);
+          }
+        `);
+        if (!vs || !fs) return;
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const posLoc = gl.getAttribLocation(prog, 'position');
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        const uSize = gl.getUniformLocation(prog, 'size');
+        const uDpr = gl.getUniformLocation(prog, 'dpr');
+        const uFeature = gl.getUniformLocation(prog, 'feature');
+        const uZ = gl.getUniformLocation(prog, 'z');
+        const uStep = gl.getUniformLocation(prog, 'uStep');
+        const uRange = gl.getUniformLocation(prog, 'range');
+        const uColor = gl.getUniformLocation(prog, 'color');
+        const uOpacity = gl.getUniformLocation(prog, 'lineOpacity');
+
+        const resize = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+          const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        let zVal = 0;
+        let prev = performance.now();
+        const tick = (now) => {
+          const dt = Math.min(0.05, Math.max(0.001, (now - prev) * 0.001));
+          prev = now;
+          zVal += dt * OPTS.speed * 0.1;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform2f(uSize, canvas.width, canvas.height);
+          gl.uniform1f(uDpr, dpr);
+          gl.uniform1f(uFeature, (140 + Math.min(canvas.width / dpr, canvas.height / dpr) * 0.14) / OPTS.scale);
+          gl.uniform1f(uZ, zVal);
+          gl.uniform1f(uStep, (OPTS.range * 2) / OPTS.levels);
+          gl.uniform1f(uRange, OPTS.range);
+          gl.uniform3f(uColor, OPTS.lineColor[0], OPTS.lineColor[1], OPTS.lineColor[2]);
+          gl.uniform1f(uOpacity, OPTS.lineOpacity);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+
+      initTopo('galleryTopoCanvas', document.getElementById('gallery'));
+
+      /* -----------------------------------------------------------------
+         2. GALLERY — 3D Scroll Tunnel + Exact Annakurilets Infinite Drag
+            - Menggunakan parallax depth factor k = 0.45 + 0.55 * depth (0.7 .. 1.0)
+            - Menggunakan trail-based inertia easing persis seperti annakurilets.com
+            - Wrapping di ruang layar (compensated untuk perspective Z) sehingga 0 glitch
+         ----------------------------------------------------------------- */
+      const gallerySec = document.getElementById('gallery');
+      const galleryStage = document.getElementById('galleryStage');
+      const galleryCue = document.getElementById('galleryCue');
+      const resetDragBtn = document.getElementById('resetDragBtn');
+      const cardEls = Array.from(document.querySelectorAll('.gallery-card'));
+      if (!gallerySec || !galleryStage || !cardEls.length) return;
+
+      // Scroll tunnel: Z-depth & progress SAMA dengan sections.js,
+      // tapi posisi dasar (rx, ry) dipencarkan agar antar kartu tidak numpuk/berdempetan.
+      // Drag: parallax depth k (0.7..1.0) ala annakurilets.com.
+      const cardLayouts = [
+        { rx:  0.34, ry: -0.16, depth: 0.85 },
+        { rx: -0.34, ry:  0.22, depth: 0.70 },
+        { rx: -0.02, ry: -0.34, depth: 1.00 },
+        { rx:  0.26, ry:  0.32, depth: 0.90 },
+        { rx: -0.38, ry: -0.32, depth: 0.75 },
+        { rx: -0.08, ry:  0.34, depth: 1.00 },
+        { rx:  0.44, ry:  0.14, depth: 1.00 },
+        { rx:  0.24, ry: -0.38, depth: 0.85 },
+        { rx: -0.26, ry: -0.02, depth: 0.90 }
+      ];
+
+      const total = cardEls.length;
+      const cards = cardEls.map((el, i) => {
+        const l = cardLayouts[i % cardLayouts.length];
+        return {
+          el,
+          index: i,
+          rx: l.rx,
+          ry: l.ry,
+          depth: l.depth,
+          k: 0.45 + 0.55 * l.depth,
+          rotationZ: (i % 2 === 0 ? 1 : -1) * (3 + (i % 5) * 2)
+        };
+      });
+
+      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll 3D state
+      let rawTarget = 0;
+      let smoothProgress = 0;
+      let smoothVel = 0;
+
+      // Pointer parallax state
+      let ptrTargetX = 0, ptrTargetY = 0;
+      let ptrX = 0, ptrY = 0;
+      let ptrVx = 0, ptrVy = 0;
+
+      // Exact annakurilets drag & trail inertia state
+      let dragX = 0, dragY = 0;
+      let dragState = null;   // { x, y, trail: [[t, dragX, dragY]] }
+      let glideState = null;  // { from: [x,y], by: [dx,dy], start, duration }
+      let activePointerId = -1;
+
+      const DRAG_CFG = {
+        sample: 90,
+        minDuration: 320,
+        maxDuration: 1150,
+        resistance: 1800
+      };
+
+      // Cubic ease-out (mirip ha(t) annakurilets)
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+      // Exact wrapping helper Qi(min, max, val)
+      const wrapRange = (min, max, val) => {
+        const range = max - min;
+        return range > 0 ? min + (((val - min) % range) + range) % range : val;
+      };
+
+      let gRaf = 0;
+      let lastTime = 0;
+
+      const computeScrollTarget = () => {
+        const r = gallerySec.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        // Sama persis dengan sections.js: offset ["start 30%", "end end"]
+        const travel = Math.max(1, r.height - 0.70 * vh);
+        rawTarget = clamp01((0.30 * vh - r.top) / travel);
+      };
+
+      const evalOpacity = (p) => {
+        if (p <= 0) return 0;
+        if (p < 0.18) return p / 0.18;
+        if (p <= 0.82) return 1;
+        if (p < 0.98) return 1 - (p - 0.82) / (0.98 - 0.82);
+        return 0;
+      };
+
+      const renderGallery = (now) => {
+        gRaf = 0;
+        const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001)) : 0.016;
+        lastTime = now;
+
+        computeScrollTarget();
+
+        // 1. Spring scroll progress
+        const fScroll = 80 * (rawTarget - smoothProgress) - 30 * smoothVel;
+        smoothVel += fScroll * dt;
+        smoothProgress += smoothVel * dt;
+
+        // 2. Pointer parallax
+        if (!prefersReduced) {
+          const fx = (60 * (ptrTargetX - ptrX) - 25 * ptrVx) / 0.5;
+          const fy = (60 * (ptrTargetY - ptrY) - 25 * ptrVy) / 0.5;
+          ptrVx += fx * dt;
+          ptrVy += fy * dt;
+          ptrX += ptrVx * dt;
+          ptrY += ptrVy * dt;
+        }
+
+        // 3. Glide inertia annakurilets
+        if (glideState) {
+          const t = Math.min(1, (now - glideState.start) / glideState.duration);
+          const e = easeOutCubic(t);
+          dragX = glideState.from[0] + glideState.by[0] * e;
+          dragY = glideState.from[1] + glideState.by[1] * e;
+          if (t >= 1) glideState = null;
+        }
+
+        // Map [0, 1] -> [0.14, 1.02] — SAMA persis dengan sections.js
+        const progress = 0.14 + smoothProgress * (1.02 - 0.14);
+
+        if (galleryCue) {
+          const cueOp = clamp01(1 - smoothProgress / 0.16);
+          galleryCue.style.opacity = cueOp.toFixed(3);
+        }
+
+        const vw = window.innerWidth || 1440;
+        const vh = window.innerHeight || 900;
+        const isMobile = vw < 768;
+        const persp = isMobile ? 900 : 1200;
+
+        const zMin = isMobile ? -1200 : -1700;
+        const zMax = isMobile ? 350 : 500;
+        const cardW = isMobile
+          ? Math.max(135, Math.min(185, 0.38 * vw))
+          : Math.max(195, Math.min(285, 0.19 * vw));
+        const cardH = cardW * 1.25; // aspect-ratio 4/5
+        const ptrRange = isMobile ? 20 : 45;
+
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          const start = (c.index / total) * (1 - 0.55);
+          const localP = clamp01((progress - start) / 0.55);
+          const z = zMin + localP * (zMax - zMin);
+          const op = evalOpacity(localP);
+
+          const ox = vw * (isMobile ? c.rx * 0.85 : c.rx);
+          const oy = vh * c.ry;
+
+          const perspScale = persp / Math.max(120, persp - z);
+          const effW = cardW * perspScale;
+          const effH = cardH * perspScale;
+
+          // Posisi pusat kartu di koordinat layar + drag * k
+          const rawScreenX = vw * 0.5 + (ox - ptrX * ptrRange) * perspScale + dragX * c.k;
+          const rawScreenY = vh * 0.5 + (oy - ptrY * ptrRange) * perspScale + dragY * c.k;
+
+          // Wrapping di luar viewport (kompensasi rotasi & perspektif Z) -> 0 glitch
+          const halfPadX = effW * 0.62 + 24;
+          const halfPadY = effH * 0.62 + 24;
+          const wrappedScreenX = wrapRange(-halfPadX, vw + halfPadX, rawScreenX);
+          const wrappedScreenY = wrapRange(-halfPadY, vh + halfPadY, rawScreenY);
+
+          const tx = (wrappedScreenX - vw * 0.5) / perspScale;
+          const ty = (wrappedScreenY - vh * 0.5) / perspScale;
+
+          c.el.style.width = `${cardW.toFixed(1)}px`;
+          c.el.style.zIndex = String(c.index + 1);
+          c.el.style.opacity = op.toFixed(3);
+          c.el.style.pointerEvents = (localP > 0.06 && localP < 0.86) ? 'auto' : 'none';
+          c.el.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), ${z.toFixed(1)}px) rotateZ(${c.rotationZ}deg)`;
+        }
+
+        const settled =
+          !dragState &&
+          !glideState &&
+          Math.abs(rawTarget - smoothProgress) < 0.0004 &&
+          Math.abs(smoothVel) < 0.0008 &&
+          Math.abs(ptrTargetX - ptrX) < 0.001 &&
+          Math.abs(ptrTargetY - ptrY) < 0.001 &&
+          Math.abs(ptrVx) < 0.002 &&
+          Math.abs(ptrVy) < 0.002;
+
+        if (!settled) {
+          gRaf = requestAnimationFrame(renderGallery);
+        } else {
+          lastTime = 0;
+        }
+      };
+
+      const kickGallery = () => {
+        if (!gRaf) gRaf = requestAnimationFrame(renderGallery);
+      };
+
+      const beginDrag = (x, y, t) => {
+        glideState = null;
+        dragState = { x, y, trail: [[t, dragX, dragY]] };
+        galleryStage.classList.add('is-dragging');
+      };
+
+      const moveDrag = (x, y, t) => {
+        if (!dragState) return;
+        dragX += x - dragState.x;
+        dragY += y - dragState.y;
+        dragState.x = x;
+        dragState.y = y;
+        dragState.trail.push([t, dragX, dragY]);
+        while (dragState.trail.length > 2 && t - dragState.trail[0][0] > DRAG_CFG.sample) {
+          dragState.trail.shift();
+        }
+        kickGallery();
+      };
+
+      const finishDrag = (t, commit) => {
+        if (!dragState) return;
+        const [t0, x0, y0] = dragState.trail[0];
+        const dtSec = (t - t0) / 1000;
+        const recent = (t - dragState.trail[dragState.trail.length - 1][0]) < DRAG_CFG.sample;
+        dragState = null;
+        galleryStage.classList.remove('is-dragging');
+        if (!commit || !recent || dtSec <= 0) return;
+
+        const vx = (dragX - x0) / dtSec;
+        const vy = (dragY - y0) / dtSec;
+        const speed = Math.hypot(vx, vy);
+        const duration = Math.min(DRAG_CFG.maxDuration, Math.max(DRAG_CFG.minDuration, (speed / DRAG_CFG.resistance) * 1000));
+        glideState = {
+          from: [dragX, dragY],
+          by: [(vx * duration) / 3000, (vy * duration) / 3000],
+          start: performance.now(),
+          duration
+        };
+        kickGallery();
+      };
+
+      galleryStage.addEventListener('pointerdown', (e) => {
+        if (dragState || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        activePointerId = e.pointerId;
+        try { galleryStage.setPointerCapture(e.pointerId); } catch (_) {}
+        beginDrag(e.clientX, e.clientY, e.timeStamp);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (dragState && e.pointerId === activePointerId) {
+          moveDrag(e.clientX, e.clientY, e.timeStamp);
+          return;
+        }
+        if (!prefersReduced) {
+          const r = gallerySec.getBoundingClientRect();
+          const vh = window.innerHeight || 800;
+          if (r.bottom < -250 || r.top > vh + 250) return;
+          ptrTargetX = 2 * (e.clientX / (window.innerWidth || 1440) - 0.5);
+          ptrTargetY = 2 * (e.clientY / vh - 0.5);
+          kickGallery();
+        }
+      }, { passive: true });
+
+      const onPointerEnd = (e) => {
+        if (e.pointerId !== activePointerId) return;
+        activePointerId = -1;
+        try {
+          if (galleryStage.hasPointerCapture(e.pointerId)) galleryStage.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        finishDrag(e.timeStamp, e.type !== 'pointercancel');
+      };
+
+      window.addEventListener('pointerup', onPointerEnd);
+      window.addEventListener('pointercancel', onPointerEnd);
+
+      resetDragBtn?.addEventListener('click', () => {
+        glideState = {
+          from: [dragX, dragY],
+          by: [-dragX, -dragY],
+          start: performance.now(),
+          duration: 500
+        };
+        kickGallery();
+      });
+
+      window.addEventListener('scroll', kickGallery, { passive: true });
+      window.addEventListener('resize', kickGallery, { passive: true });
+
+      computeScrollTarget();
+      smoothProgress = rawTarget;
+      renderGallery(performance.now());
+    })();
+  </script>
+</body>
+</html>

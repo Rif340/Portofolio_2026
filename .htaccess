@@ -1,0 +1,25 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Aliases and canonical addresses for direct requests.
+  RewriteCond %{REQUEST_URI} ^(/(?:[a-zA-Z0-9_-]+/)*)project/ui-ux-product-system(?:\.html|/)?$
+  RewriteRule ^project/ui-ux-product-system(?:\.html|/)?$ %1project/umkm-gandoang [R=301,L]
+  RewriteCond %{REQUEST_URI} ^(/(?:[a-zA-Z0-9_-]+/)*)project\.html$
+  RewriteRule ^project\.html$ %1project-detail [R=301,L]
+  RewriteCond %{THE_REQUEST} "\s/+[^?\s]*index\.html(?:[?\s])"
+  RewriteCond %{REQUEST_URI} ^(/(?:[a-zA-Z0-9_-]+/)*)index\.html$
+  RewriteRule ^(.*/)?index\.html$ %1 [R=301,L]
+  RewriteCond %{THE_REQUEST} "\s/+[^?\s]+\.html(?:[?\s])"
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteCond %{REQUEST_URI} ^(/[a-zA-Z0-9_/-]+)\.html$
+  RewriteRule ^(?:project|testing)/[a-z0-9-]+\.html$ %1 [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} ^(/[a-zA-Z0-9_/-]+)/$
+  RewriteRule ^(?:project|testing)/[a-z0-9-]+/$ %1 [R=301,L]
+
+  RewriteRule ^project-detail$ project.html [END]
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^((?:project|testing)/[a-z0-9-]+)$ $1.html [END]
+</IfModule>

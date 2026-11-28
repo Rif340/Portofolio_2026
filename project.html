@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Project Detail — Arif's Folio</title>
+  <meta name="theme-color" content="#0a0b14">
+  <link rel="icon" href="assets/b8ba8b21eea2dda9c22e9dda8afa413c87a4de453f3d8ea7625b42da0993d4b2.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/046edaf29066d55ad00eeaecc20ebe75093e13c463ff038529a459d35521720b.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/10ba5745032f5e52a80fd54e135512388ee3085d47e68006e99f732c701a485f.png">
+
+  <style>
+    /* ===================================================
+       PROJECT.HTML — halaman detail proyek
+       mengikuti layout referensi & variabel tema styles.css
+    =================================================== */
+
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 400 600;
+      font-display: swap;
+      src: url(fonts/inter-latin.woff2) format("woff2");
+    }
+    @font-face {
+      font-family: "Inter Tight";
+      font-style: normal;
+      font-weight: 500 800;
+      font-display: swap;
+      src: url(fonts/inter-tight-latin.woff2) format("woff2");
+    }
+
+    /* variabel warna — dark theme diadaptasi dari Sheepvee, aksen orange portfolio */
+    :root {
+      --bg:        #0a0b14;
+      --surface:   #13141f;
+      --border:    rgba(255, 255, 255, 0.10);
+      --text:      #f0f0f5;
+      --ink-2:     #c8c8d0;
+      --muted:     #8a8a9a;
+      --orange:    #ef5533;
+      --orange-h:  #d94423;
+      --pill-bg:   #1c1d2a;
+      --pill-txt:  #e8e8f0;
+      --shadow:    0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    /* reset dasar */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* akhir reset dasar */
+
+    /* latar belakang animasi berputar (adaptasi dari Sheepvee .css-4wvrgc) */
+    .proj-bg-stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .proj-bg-orb {
+      position: absolute;
+      width: 800px;
+      height: 800px;
+      top: 50%;
+      left: 50%;
+      margin-top: -400px;
+      margin-left: -400px;
+      -webkit-animation: proj-orb-spin 12s linear infinite;
+      animation: proj-orb-spin 12s linear infinite;
+      -webkit-filter: blur(92.91px);
+      filter: blur(92.91px);
+      opacity: 0.25;
+    }
+    .proj-bg-orb::before {
+      content: '';
+      display: block;
+      background: linear-gradient(166.4deg, #ef5533 50.16%, rgba(239, 85, 51, 0) 90.26%);
+      width: 411.2px;
+      height: 411.2px;
+      position: absolute;
+      top: 88px;
+      right: 88px;
+      border-radius: 50%;
+      rotate: -33deg;
+    }
+    .proj-bg-orb::after {
+      content: '';
+      display: block;
+      background: linear-gradient(166.4deg, #ff9248 50.16%, rgba(255, 146, 72, 0) 90.26%);
+      width: 411.2px;
+      height: 411.2px;
+      position: absolute;
+      bottom: 88px;
+      left: 88px;
+      border-radius: 50%;
+      rotate: -33deg;
+    }
+    @keyframes proj-orb-spin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    /* akhir latar belakang animasi */
+
+    /* pembungkus utama (max-w-7xl px-6 py-16) */
+    .proj-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* baris atas: tombol back dan breadcrumb (space-x-4 mb-12) */
+    .proj-topbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .proj-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.18s, border-color 0.18s, transform 0.18s;
+    }
+    .proj-back-btn:hover {
+      background: #1c1d2a;
+      border-color: var(--orange);
+      transform: translateX(-2px);
+    }
+    .proj-back-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* jalur navigasi breadcrumb */
+    .proj-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+    .proj-breadcrumb a {
+      color: var(--muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .proj-breadcrumb a:hover { color: var(--orange); }
+    .proj-breadcrumb .sep { opacity: 0.45; }
+    .proj-breadcrumb .current { color: var(--text); font-weight: 600; }
+    /* akhir baris atas */
+
+    /* tata letak dua kolom (grid lg:grid-cols-2 gap-16) */
+    .proj-main {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 64px;
+      align-items: start;
+    }
+
+    @media (max-width: 1023px) {
+      .proj-shell { padding: 20px 16px 48px; }
+      .proj-topbar { gap: 8px; margin-bottom: 32px; }
+      .proj-back-btn { padding: 8px 14px; font-size: 13px; }
+      .proj-back-btn svg { width: 14px; height: 14px; }
+      .proj-breadcrumb { font-size: 14px; gap: 4px; }
+      .proj-main {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .proj-col-right { order: -1; }
+    }
+    /* akhir tata letak dua kolom */
+
+    /* kolom kiri info proyek (space-y-10) */
+    .proj-col-left {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .proj-title {
+      font-family: "Inter Tight", "Inter", sans-serif;
+      font-size: 60px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .proj-desc {
+      font-size: 18px;
+      line-height: 1.625;
+      color: var(--muted);
+    }
+
+    /* deskripsi tambahan lihat selengkapnya */
+    .proj-long-desc {
+      font-size: 18px;
+      line-height: 1.625;
+      color: var(--muted);
+      margin-top: 8px;
+      display: none;
+    }
+    .proj-long-desc.open { display: block; }
+
+    .proj-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--orange);
+      padding: 0;
+      font-family: inherit;
+    }
+    .proj-toggle-btn svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.25s;
+    }
+    .proj-toggle-btn.open svg { transform: rotate(180deg); }
+    /* akhir deskripsi tambahan */
+
+    /* bagian teknologi yang digunakan */
+    .proj-tech-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .proj-tech-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .proj-tech-heading svg {
+      width: 20px;
+      height: 20px;
+      color: var(--orange);
+    }
+
+    .proj-tech-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .proj-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pill-bg);
+      color: var(--pill-txt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .proj-pill:hover {
+      background: #252636;
+      border-color: var(--orange);
+    }
+    .proj-pill svg,
+    .proj-pill img {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .proj-pill svg {
+      color: var(--muted);
+    }
+    .proj-pill img {
+      object-fit: contain;
+    }
+    .proj-pill img.icon-invert {
+      filter: invert(1);
+    }
+    /* akhir bagian teknologi */
+
+    /* kolom kanan carousel & 3 tombol di bawah gambar */
+    .proj-col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    /* pembungkus luar carousel agar panah bisa di tengah garis tepi */
+    .proj-carousel-wrap {
+      position: relative;
+    }
+
+    .proj-carousel {
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      aspect-ratio: 16 / 9;
+      user-select: none;
+    }
+
+    @media (max-width: 1023px) {
+      .proj-col-left { gap: 24px; }
+      .proj-title { font-size: 30px; }
+      .proj-desc, .proj-long-desc { font-size: 16px; }
+      .proj-toggle-btn { font-size: 14px; }
+      .proj-tech-wrap { gap: 16px; }
+      .proj-tech-heading { font-size: 18px; gap: 8px; }
+      .proj-tech-pills { gap: 8px; }
+      .proj-pill { padding: 8px 12px; font-size: 12px; gap: 6px; }
+      .proj-pill svg, .proj-pill img { width: 14px; height: 14px; }
+    }
+
+    .proj-carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+
+    .proj-carousel-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .proj-carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* panah navigasi carousel di tengah garis tepi kiri dan kanan */
+    .proj-carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      background: #181926;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.18s;
+    }
+    .proj-carousel-arrow:hover {
+      background: #222334;
+      border-color: var(--orange);
+      color: var(--orange);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .proj-carousel-arrow svg { width: 16px; height: 16px; }
+    .proj-carousel-arrow.prev { left: -19px; }
+    .proj-carousel-arrow.next { right: -19px; }
+
+    /* titik indikator carousel di bawah gambar (di dalam dark card, warna putih) */
+    .proj-carousel-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      padding-top: 2px;
+    }
+    .proj-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.2s, width 0.25s;
+    }
+    .proj-dot.active {
+      background: var(--orange);
+      width: 22px;
+      border-radius: 999px;
+    }
+
+    /* tiga tombol aksi di bawah gambar carousel */
+    .proj-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .proj-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .proj-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: transform 0.18s, box-shadow 0.18s, background 0.18s, border-color 0.18s;
+    }
+    .proj-action-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .proj-action-btn:hover { transform: translateY(-2px); }
+
+    /* tombol kunjungi web (paling kiri) */
+    .proj-action-btn.visit {
+      background: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(239, 85, 51, 0.26);
+    }
+    .proj-action-btn.visit:hover {
+      background: var(--orange-h);
+      box-shadow: 0 6px 18px rgba(239, 85, 51, 0.36);
+    }
+
+    /* tombol figma & draw.io */
+    .proj-action-btn.figma,
+    .proj-action-btn.drawio {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .proj-action-btn.figma:hover,
+    .proj-action-btn.drawio:hover {
+      background: #1c1d2a;
+      border-color: var(--orange);
+    }
+
+    /* tombol nonaktif jika link belum ada */
+    .proj-action-btn.disabled {
+      background: #1a1b26;
+      color: #5c5c6e;
+      border-color: transparent;
+      box-shadow: none;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    /* akhir tombol aksi */
+
+    /* pesan tidak ditemukan */
+    .proj-not-found {
+      text-align: center;
+      padding: 80px 24px;
+    }
+    .proj-not-found h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .proj-not-found p {
+      color: var(--muted);
+      font-size: 14.5px;
+      margin-bottom: 24px;
+    }
+    /* akhir pesan tidak ditemukan */
+  </style>
+</head>
+<body>
+
+  <!-- latar belakang animasi berputar -->
+  <div class="proj-bg-stage" aria-hidden="true">
+    <div class="proj-bg-orb"></div>
+  </div>
+
+  <!-- pembungkus utama halaman detail -->
+  <div class="proj-shell">
+
+    <!-- baris atas: tombol back dan breadcrumb -->
+    <header class="proj-topbar">
+      <button type="button" class="proj-back-btn" id="projBackBtn" aria-label="Kembali ke halaman Projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back
+      </button>
+
+      <nav class="proj-breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html" id="projBreadcrumbHome">Projects</a>
+        <span class="sep" aria-hidden="true">›</span>
+        <span class="current" id="projBreadcrumbName">—</span>
+      </nav>
+    </header>
+    <!-- akhir baris atas -->
+
+    <!-- konten utama dua kolom -->
+    <main class="proj-main" id="projLayout">
+
+      <!-- kolom kiri informasi proyek -->
+      <div class="proj-col-left" id="projInfo">
+        <h1 class="proj-title" id="projTitle">Memuat...</h1>
+
+        <div>
+          <p class="proj-desc" id="projShortDesc"></p>
+          <p class="proj-long-desc" id="projLongDesc"></p>
+          <button type="button" class="proj-toggle-btn" id="projToggleBtn" aria-expanded="false" hidden>
+            Lihat selengkapnya
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="proj-tech-wrap">
+          <div class="proj-tech-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            Technologies Used
+          </div>
+          <div class="proj-tech-pills" id="projTechPills"></div>
+        </div>
+      </div>
+      <!-- akhir kolom kiri informasi proyek -->
+
+      <!-- kolom kanan carousel gambar dan tiga tombol aksi di bawahnya -->
+      <div class="proj-col-right">
+        <div class="proj-carousel-wrap">
+          <div class="proj-carousel" id="projCarousel" role="region" aria-label="Screenshot proyek" aria-roledescription="carousel" tabindex="0">
+            <div class="proj-carousel-track" id="projCarouselTrack"></div>
+          </div>
+
+          <button type="button" class="proj-carousel-arrow prev" id="projPrevBtn" aria-label="Gambar sebelumnya" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+
+          <button type="button" class="proj-carousel-arrow next" id="projNextBtn" aria-label="Gambar berikutnya" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- titik indikator di bawah gambar -->
+        <div class="proj-carousel-dots" id="projCarouselDots"></div>
+
+        <!-- tiga tombol aksi di bawah carousel -->
+        <div class="proj-actions" id="projActions"></div>
+      </div>
+      <!-- akhir kolom kanan carousel -->
+
+    </main>
+    <!-- akhir konten utama dua kolom -->
+
+    <!-- pesan proyek tidak ditemukan -->
+    <div class="proj-not-found" id="projNotFound" hidden>
+      <h2>Proyek tidak ditemukan</h2>
+      <p>Proyek yang kamu cari tidak ada atau URL-nya salah.</p>
+      <button type="button" class="proj-action-btn visit" onclick="goBack()">
+        ← Kembali ke Projects
+      </button>
+    </div>
+    <!-- akhir pesan tidak ditemukan -->
+
+  </div>
+  <!-- akhir pembungkus utama -->
+
+  <script>
+    /* ===================================================
+       PROJECT.HTML — skrip navigasi, data, dan interaksi
+    =================================================== */
+
+    /* kembali ke halaman projects tanpa memicu ulang intro biner */
+    const backParams = new URLSearchParams(location.search);
+    const returnY    = parseInt(backParams.get('y') || '', 10);
+    const goBack = (e) => {
+      if (e) e.preventDefault();
+      try { sessionStorage.setItem('skipIntro', '1'); } catch {}
+      const q = Number.isFinite(returnY) && returnY > 0 ? `?back=1&y=${returnY}` : '?back=1';
+      window.location.href = `index.html${q}`;
+    };
+
+    document.getElementById('projBackBtn').addEventListener('click', goBack);
+    document.getElementById('projBreadcrumbHome').addEventListener('click', goBack);
+
+    /* data semua proyek */
+    const PROJECTS = {
+      'arifs-workspace-folio': {
+        title:     "Arif's Workspace Folio",
+        shortDesc: 'Portofolio interaktif yang dirancang dengan pendekatan editorial dan animasi scroll yang halus. Setiap bagian saling terhubung dari hero, section about dengan topografi WebGL, galeri foto, hingga form kontak.',
+        longDesc:  'Dibangun tanpa framework menggunakan HTML, CSS, dan JavaScript vanilla. Dilengkapi animasi scroll custom, efek topografi WebGL/GLSL, galeri interaktif, serta validasi form berlapis.',
+        tech:      ['HTML', 'CSS', 'JavaScript', 'WebGL', 'GLSL', 'Figma'],
+        images:    [
+          { src: 'assets/c045e0d4729732deb46c877df98d6b9a3d1f99a327ac6a4403cb6c9b038a2d35.png', alt: 'Halaman hero portofolio — tampilan utama' },
+          { src: 'assets/11644fd48da9dd2cc195969cb898aafc3ea58728f52d4221e0ff2eb30248420b.jpg',   alt: 'Galeri foto — kegiatan mengajar di SMK' },
+          { src: 'assets/fcc055641d4b479bec20066ecd90d20c0cb18a064cf69cc0a4cd9f94c61d8df5.jpg',   alt: 'Galeri foto — foto bersama siswa' },
+          { src: 'assets/94a107e2d9ec01d242fa23a4db9f5fe4b17346eac05c0818b673ba558cfec42a.jpg',   alt: 'Galeri foto — depan Fakultas Ilmu Komputer' },
+          { src: 'assets/fe3f68cec0c8eb95376be444eb405b8e6e8b65dfa0b017412e32197dca0acc6e.jpg',   alt: 'Galeri foto — tim di kampus' },
+          { src: 'assets/1c62c5595ecfd06584b886fe295cb1b59f05e1cbb4e360257b7e945387370a0f.png',  alt: 'Foto profil Muhammad Arif Wicaksono' }
+        ],
+        visitUrl:  'index.html',
+        figmaUrl:  'https://www.figma.com/design/dummy-arifs-folio',
+        drawioUrl: 'https://app.diagrams.net/#Gdummy-arifs-folio'
+      },
+      'data-insight-dashboard': {
+        title:     'Data Insight Dashboard',
+        shortDesc: 'Dashboard visualisasi data yang bersih dan responsif. Mengubah dataset mentah menjadi insight yang mudah dipahami melalui grafik interaktif, filter dinamis, dan ringkasan eksekutif.',
+        longDesc:  'Antarmuka dashboard berbasis web untuk mengeksplorasi tren dan metrik utama secara visual dengan grafik interaktif dan tampilan ringkasan yang adaptif di berbagai ukuran layar.',
+        tech:      ['HTML', 'CSS', 'JavaScript', 'Chart.js', 'Figma'],
+        images:    [
+          { src: 'assets/48dbdd37ae97bb81c6684b774155a149ab7d9a6dc4df571c430cebfa747b6e80.jpg', alt: 'Dashboard utama — tampilan overview data' },
+          { src: 'assets/a415f058561f024e158da6f3cf7a7a9e8c2fb12dd5eadd5fbecd3a418047d879.jpg', alt: 'Dashboard — performa penjualan' },
+          { src: 'assets/1b7a2bdde7bc3cca82ad10abc8bb2f0b7fbb9bdcb84254c82e7b04103b86cad3.jpg',                   alt: 'Presentasi dashboard kepada stakeholder' }
+        ],
+        visitUrl:  'index.html',
+        figmaUrl:  'https://www.figma.com/design/dummy-dashboard',
+        drawioUrl: 'https://app.diagrams.net/#Gdummy-dashboard'
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const projId = params.get('id') || '';
+    const data   = PROJECTS[projId];
+
+    const elLayout  = document.getElementById('projLayout');
+    const elNoFound = document.getElementById('projNotFound');
+    const elCrumb   = document.getElementById('projBreadcrumbName');
+    const elTitle   = document.getElementById('projTitle');
+    const elShort   = document.getElementById('projShortDesc');
+    const elLong    = document.getElementById('projLongDesc');
+    const elToggle  = document.getElementById('projToggleBtn');
+    const elPills   = document.getElementById('projTechPills');
+    const elActions = document.getElementById('projActions');
+    const elTrack   = document.getElementById('projCarouselTrack');
+    const elDots    = document.getElementById('projCarouselDots');
+    const elPrev    = document.getElementById('projPrevBtn');
+    const elNext    = document.getElementById('projNextBtn');
+
+    if (!data) {
+      elLayout.hidden  = true;
+      elNoFound.hidden = false;
+    } else {
+      document.title      = `${data.title} — Arif's Folio`;
+      elCrumb.textContent = data.title;
+      elTitle.textContent = data.title;
+      elShort.textContent = data.shortDesc;
+
+      if (data.longDesc) {
+        elLong.textContent = data.longDesc;
+        elToggle.hidden    = false;
+        elToggle.addEventListener('click', () => {
+          const open = elLong.classList.toggle('open');
+          elToggle.classList.toggle('open', open);
+          elToggle.setAttribute('aria-expanded', String(open));
+          elToggle.childNodes[0].textContent = open ? 'Sembunyikan ' : 'Lihat selengkapnya ';
+        });
+      }
+
+      /* peta ikon teknologi ke file SVG lokal di assets/icons/ */
+      const TECH_ICONS = {
+        html:        'assets/34826e5b3315daadf4fa15f723a3c1d5ba4a89277bfd94e22ac4d7d3d54338c5.svg',
+        html5:       'assets/34826e5b3315daadf4fa15f723a3c1d5ba4a89277bfd94e22ac4d7d3d54338c5.svg',
+        css:         'assets/36b7d94b657d571d3f94042acbf6a4c86a5301a222f83f4b4583ad2acf6e297d.svg',
+        css3:        'assets/36b7d94b657d571d3f94042acbf6a4c86a5301a222f83f4b4583ad2acf6e297d.svg',
+        javascript:  'assets/0656ff65fc8eeacda5c78d7f9ffe91ec1eb919db64f56e0b7dcd460af4bbd36c.svg',
+        js:          'assets/0656ff65fc8eeacda5c78d7f9ffe91ec1eb919db64f56e0b7dcd460af4bbd36c.svg',
+        typescript:  'assets/c9191199f4049920c2fc19035b8a6664f37f4689fcd9e8434e786097e78863f0.svg',
+        ts:          'assets/c9191199f4049920c2fc19035b8a6664f37f4689fcd9e8434e786097e78863f0.svg',
+        figma:       'assets/d37c2bf1a1d4f10aeffb224e44da672cb8b9510f6e5a2e24b61758262995805e.svg',
+        chartjs:     'assets/460f459c42555845687842fd5f996d0d856a625190f02e9ca7dcb1ed78de930f.svg',
+        'chart.js':  'assets/460f459c42555845687842fd5f996d0d856a625190f02e9ca7dcb1ed78de930f.svg',
+        webgl:       'assets/8e7931500f2d75eb7615b6cb0660e20c4408a594973280b44b1bcaf404e05675.svg',
+        glsl:        'assets/a245f2e33a554704c490618de8a50a5282ae18fea5d84223e19a5758551474db.svg',
+        opengl:      'assets/a245f2e33a554704c490618de8a50a5282ae18fea5d84223e19a5758551474db.svg',
+        react:       'assets/5825b649c8c04dec13ecf01d0182401bd0ec71789d2fa06224866d882cd1515f.svg',
+        'react js':  'assets/5825b649c8c04dec13ecf01d0182401bd0ec71789d2fa06224866d882cd1515f.svg',
+        reactjs:     'assets/5825b649c8c04dec13ecf01d0182401bd0ec71789d2fa06224866d882cd1515f.svg',
+        nextjs:      'assets/d9435c4ede7133b376c0173a80226bb3856729366707cd96e9a66e39448d0288.svg',
+        'next.js':   'assets/d9435c4ede7133b376c0173a80226bb3856729366707cd96e9a66e39448d0288.svg',
+        tailwind:    'assets/f8cec54589553807eb603bcaf4e056aa090196211698b056542e3cc62a2f3448.svg',
+        tailwindcss: 'assets/f8cec54589553807eb603bcaf4e056aa090196211698b056542e3cc62a2f3448.svg',
+        'tailwind css': 'assets/f8cec54589553807eb603bcaf4e056aa090196211698b056542e3cc62a2f3448.svg',
+        vite:        'assets/f84e50febcb3a2a81399c9a1ae76d96dc235428202f91610b6f36bfb5b62051a.svg',
+        nodejs:      'assets/3218687c5ea24a4d4c0a33dc5c287da38c33a72dcfe9382469d7ce4e0bf661fb.svg',
+        'node.js':   'assets/3218687c5ea24a4d4c0a33dc5c287da38c33a72dcfe9382469d7ce4e0bf661fb.svg',
+        'node js':   'assets/3218687c5ea24a4d4c0a33dc5c287da38c33a72dcfe9382469d7ce4e0bf661fb.svg',
+        php:         'assets/f22619a19c99a123e4678d71826f65f223721a739631dff46de39827c9ee0633.svg',
+        laravel:     'assets/b293960cd642537d2b19a1442168a396f25bdd31eb10f4f92447623cfc5730df.svg',
+        mysql:       'assets/f73fa5d6b9da33fbf540ff96f5360c24b6d29d883ecfe6fcaecf89a8d3456067.svg',
+        postgresql:  'assets/f220a436258ed014c512ba4f9c0de6b9e5c2c4b55331a0a29f8c7a1a12c36443.svg',
+        postgres:    'assets/f220a436258ed014c512ba4f9c0de6b9e5c2c4b55331a0a29f8c7a1a12c36443.svg',
+        python:      'assets/71493b4a732f0532b3a03a7a95da3ee11a65766367c8303b901ffbe7bf91a3a2.svg',
+        bootstrap:   'assets/016c324b3743e9be8dc2ca3a89bb5bd169d417f4f29fe5e731b16644abeb12cf.svg',
+        vue:         'assets/4cc1153600c0845c645ac6c718c11d516d6899079a0dc406e3d62f68b1d02c49.svg',
+        vuejs:       'assets/4cc1153600c0845c645ac6c718c11d516d6899079a0dc406e3d62f68b1d02c49.svg',
+        'vue.js':    'assets/4cc1153600c0845c645ac6c718c11d516d6899079a0dc406e3d62f68b1d02c49.svg',
+        firebase:    'assets/6069e979418301117abe2223b62ffb9cedd8c5118fbd805da77170629eaef49c.svg',
+        supabase:    'assets/bb8d502577de5e864437542bc2655b5d4d4782589386fc4583d912f46ac73181.svg',
+        git:         'assets/717a57ea97bf7e86de721dab3e68afac66332a10676d5c9abce4ae6a5a9c9983.svg',
+        vscode:      'assets/503d580c442a7071aae180d9b4766e312e4600bf0e9d842b30f56d0e614eceb8.svg',
+        'vs code':   'assets/503d580c442a7071aae180d9b4766e312e4600bf0e9d842b30f56d0e614eceb8.svg',
+        threejs:     'assets/e4ee5630ae19950b31603bd894d1a6e99fe8f5c2cf7aa4ce6e8ca6214f63c077.svg',
+        'three.js':  'assets/e4ee5630ae19950b31603bd894d1a6e99fe8f5c2cf7aa4ce6e8ca6214f63c077.svg',
+        drawio:      'assets/fdf547c1573b445dcfbdc1ccd15129ec702802bdcfb3f3063a2008c38e8d986a.svg',
+        'draw.io':   'assets/fdf547c1573b445dcfbdc1ccd15129ec702802bdcfb3f3063a2008c38e8d986a.svg'
+      };
+      const INVERT_ICONS = new Set(['nextjs', 'next.js', 'threejs', 'three.js']);
+      const icoCode = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
+
+      (data.tech || []).forEach((name) => {
+        const pill = document.createElement('span');
+        pill.className = 'proj-pill';
+        const key = name.trim().toLowerCase();
+        const iconSrc = TECH_ICONS[key];
+        if (iconSrc) {
+          const img = document.createElement('img');
+          img.src = iconSrc;
+          img.alt = '';
+          img.setAttribute('aria-hidden', 'true');
+          if (INVERT_ICONS.has(key)) img.className = 'icon-invert';
+          pill.appendChild(img);
+          pill.appendChild(document.createTextNode(name));
+        } else {
+          pill.innerHTML = `${icoCode}${name}`;
+        }
+        elPills.appendChild(pill);
+      });
+
+      const icoExternal = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`;
+      const icoFigma    = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"></path><path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"></path><path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"></path><path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 0 1-7 0z"></path><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"></path></svg>`;
+      const icoDrawio   = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><rect x="15" y="3" width="6" height="6" rx="1"></rect><line x1="9" y1="6" x2="15" y2="6"></line><line x1="6" y1="9" x2="6" y2="18"></line><line x1="6" y1="18" x2="15" y2="18"></line></svg>`;
+
+      const makeBtn = (label, icon, cls, url) => {
+        if (url) {
+          const a = document.createElement('a');
+          a.href      = url;
+          a.target    = '_blank';
+          a.rel       = 'noopener noreferrer';
+          a.className = `proj-action-btn ${cls}`;
+          a.innerHTML = `${icon}${label}`;
+          return a;
+        }
+        const b = document.createElement('button');
+        b.type      = 'button';
+        b.disabled  = true;
+        b.title     = `${label} belum tersedia`;
+        b.className = `proj-action-btn ${cls} disabled`;
+        b.innerHTML = `${icon}${label}`;
+        return b;
+      };
+
+      /* tiga tombol di bawah gambar: kiri kunjungi web, tengah figma, kanan draw.io */
+      elActions.appendChild(makeBtn('Kunjungi Web',  icoExternal, 'visit',  data.visitUrl));
+      elActions.appendChild(makeBtn('Desain Figma',  icoFigma,    'figma',  data.figmaUrl));
+      elActions.appendChild(makeBtn('Lihat draw.io', icoDrawio,   'drawio', data.drawioUrl));
+
+      const slides = data.images || [];
+      const total  = slides.length;
+      let current  = 0;
+
+      slides.forEach((img, i) => {
+        const slide = document.createElement('div');
+        slide.className = 'proj-carousel-slide';
+        slide.setAttribute('role', 'group');
+        slide.setAttribute('aria-roledescription', 'slide');
+        slide.setAttribute('aria-label', `Slide ${i + 1} dari ${total}`);
+
+        const im = document.createElement('img');
+        im.src     = img.src;
+        im.alt     = img.alt || `Screenshot ${i + 1}`;
+        im.loading = i === 0 ? 'eager' : 'lazy';
+        slide.appendChild(im);
+        elTrack.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.type      = 'button';
+        dot.className = `proj-dot${i === 0 ? ' active' : ''}`;
+        dot.setAttribute('aria-label', `Ke slide ${i + 1}`);
+        dot.addEventListener('click', () => goTo(i));
+        elDots.appendChild(dot);
+      });
+
+      if (total > 1) {
+        elPrev.hidden = false;
+        elNext.hidden = false;
+      }
+
+      const goTo = (idx) => {
+        current = (idx + total) % total;
+        elTrack.style.transform = `translateX(-${current * 100}%)`;
+        document.querySelectorAll('.proj-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === current);
+        });
+      };
+
+      elPrev.addEventListener('click', () => goTo(current - 1));
+      elNext.addEventListener('click', () => goTo(current + 1));
+
+      const car = document.getElementById('projCarousel');
+      car.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft')  { goTo(current - 1); e.preventDefault(); }
+        if (e.key === 'ArrowRight') { goTo(current + 1); e.preventDefault(); }
+      });
+
+      let touchX = 0;
+      car.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+      car.addEventListener('touchend',   (e) => {
+        const dx = e.changedTouches[0].screenX - touchX;
+        if (Math.abs(dx) > 40) goTo(current + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    }
+    /* akhir skrip navigasi, data, dan interaksi */
+  </script>
+
+</body>
+</html>

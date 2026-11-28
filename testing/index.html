@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testing — Alternatif Model Tab Portofolio</title>
+  <style>
+    :root {
+      --cream: #f3e0ca;
+      --ink: #1c1411;
+      --muted: rgba(28, 20, 17, 0.45);
+      --accent: #ef5533;
+      --line: rgba(28, 20, 17, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      padding: clamp(28px, 5vw, 64px) clamp(20px, 5vw, 56px);
+    }
+    .page-head {
+      max-width: 960px;
+      margin: 0 auto 40px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+    .page-head h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      letter-spacing: -0.03em;
+    }
+    .back-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    .demo-box {
+      padding: clamp(24px, 3.6vw, 40px);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 250, 244, 0.36);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    .demo-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .demo-meta strong {
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    .demo-heading {
+      margin: 0;
+      font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .demo-status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ============================================================
+       MODEL 1: Editorial Underline + Counter (Recommended)
+       ============================================================ */
+    .tabs-m1 {
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(20px, 4vw, 44px);
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs-m1 button {
+      position: relative;
+      background: none;
+      border: none;
+      padding: 10px 2px 14px;
+      font-family: inherit;
+      font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      transition: color 0.22s ease;
+    }
+    .tabs-m1 button sup {
+      font-size: 0.68em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      opacity: 0.75;
+    }
+    .tabs-m1 button::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2.5px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tabs-m1 button:hover { color: var(--ink); }
+    .tabs-m1 button.is-active { color: var(--ink); }
+    .tabs-m1 button.is-active sup { color: var(--accent); opacity: 1; }
+    .tabs-m1 button.is-active::after { transform: scaleX(1); }
+
+    /* ============================================================
+       MODEL 2: Large Editorial Typography Switcher
+       ============================================================ */
+    .tabs-m2 {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: clamp(10px, 2vw, 22px);
+    }
+    .tabs-m2 button {
+      background: none;
+      border: none;
+      padding: 4px 2px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.5rem, 3vw, 2.35rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: rgba(28, 20, 17, 0.32);
+      cursor: pointer;
+      transition: color 0.24s ease, transform 0.24s ease;
+    }
+    .tabs-m2 button:hover { color: rgba(28, 20, 17, 0.72); }
+    .tabs-m2 button.is-active {
+      color: var(--ink);
+      font-style: italic;
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 7px;
+    }
+    .tabs-m2 .sep {
+      font-family: Georgia, serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+      color: rgba(28, 20, 17, 0.22);
+      user-select: none;
+    }
+
+    /* ============================================================
+       MODEL 3: Mono Bracket / Dot Indicator
+       ============================================================ */
+    .tabs-m3 {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(16px, 3.2vw, 34px);
+    }
+    .tabs-m3 button {
+      position: relative;
+      background: none;
+      border: none;
+      padding: 8px 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(0.88rem, 1.2vw, 0.98rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s ease;
+    }
+    .tabs-m3 button .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: scale(0);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tabs-m3 button:hover { color: var(--ink); }
+    .tabs-m3 button.is-active { color: var(--ink); }
+    .tabs-m3 button.is-active .dot { transform: scale(1); }
+
+    /* ============================================================
+       MODEL 4: Dark Capsule Pill
+       ============================================================ */
+    .tabs-m4 {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--ink);
+      box-shadow: 0 14px 32px -12px rgba(28, 20, 17, 0.45);
+    }
+    .tabs-m4 button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      background: transparent;
+      color: rgba(243, 224, 202, 0.68);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+    .tabs-m4 button:hover { color: var(--cream); }
+    .tabs-m4 button.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ============================================================
+       MODEL 5: Architectural Outline / Sharp Print Tabs
+       ============================================================ */
+    .tabs-m5 {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .tabs-m5 button {
+      border: none;
+      border-right: 1px solid var(--ink);
+      padding: 10px 22px;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .tabs-m5 button:last-child { border-right: none; }
+    .tabs-m5 button:hover { background: rgba(28, 20, 17, 0.07); }
+    .tabs-m5 button.is-active {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    /* ============================================================
+       MODEL 6: Index Numbered Row (01 / 02 / 03)
+       ============================================================ */
+    .tabs-m6 {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(18px, 3.5vw, 40px);
+    }
+    .tabs-m6 button {
+      background: none;
+      border: none;
+      padding: 6px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: clamp(0.92rem, 1.3vw, 1.05rem);
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.22s ease, transform 0.22s ease;
+    }
+    .tabs-m6 button .num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+    }
+    .tabs-m6 button:hover { color: var(--ink); }
+    .tabs-m6 button.is-active { color: var(--ink); }
+    .tabs-m6 button.is-active .num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ============================================================
+       MODEL 7: Subtle Warm Chips (Tanpa Box Luar)
+       ============================================================ */
+    .tabs-m7 {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .tabs-m7 button {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 9px 20px;
+      background: rgba(28, 20, 17, 0.055);
+      color: rgba(28, 20, 17, 0.65);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .tabs-m7 button:hover {
+      background: rgba(28, 20, 17, 0.1);
+      color: var(--ink);
+    }
+    .tabs-m7 button.is-active {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       MODEL 8: Arrow / Editorial Pointer Switcher
+       ============================================================ */
+    .tabs-m8 {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(18px, 3.2vw, 36px);
+    }
+    .tabs-m8 button {
+      background: none;
+      border: none;
+      padding: 8px 4px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.1rem, 1.8vw, 1.38rem);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.22s ease;
+    }
+    .tabs-m8 button .arr {
+      display: inline-block;
+      color: var(--accent);
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tabs-m8 button:hover { color: var(--ink); }
+    .tabs-m8 button.is-active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .tabs-m8 button.is-active .arr {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* ============================================================
+       MODEL 9: Inline Editorial Sentence Dropdown (Bukan Navbar)
+       ============================================================ */
+    .m9-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.35rem, 2.6vw, 2rem);
+      color: rgba(28, 20, 17, 0.58);
+    }
+    .m9-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid var(--accent);
+      padding: 0 2px 3px;
+      font-family: inherit;
+      font-size: inherit;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .m9-trigger svg {
+      transition: transform 0.22s ease;
+      color: var(--accent);
+    }
+    .m9-wrap.is-open .m9-trigger svg { transform: rotate(180deg); }
+    .m9-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 200px;
+      background: #fffaf4;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -12px rgba(28, 20, 17, 0.22);
+      display: none;
+      flex-direction: column;
+      z-index: 20;
+    }
+    .m9-wrap.is-open .m9-menu { display: flex; }
+    .m9-menu button {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-family: Verdana, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .m9-menu button:hover { background: rgba(28, 20, 17, 0.06); }
+    .m9-menu button.is-active { background: var(--accent); color: #fff; }
+
+    /* ============================================================
+       MODEL 10: Archival Folder Tabs (Menempel ke Konten Bawah)
+       ============================================================ */
+    .m10-wrap {
+      width: 100%;
+      max-width: 640px;
+    }
+    .m10-folders {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding-left: 16px;
+    }
+    .m10-folders button {
+      border: 1px solid var(--line);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      padding: 10px 20px;
+      background: rgba(28, 20, 17, 0.06);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .m10-folders button.is-active {
+      background: #fffaf4;
+      color: var(--ink);
+      padding-top: 13px;
+      border-color: rgba(28, 20, 17, 0.2);
+      position: relative;
+      z-index: 2;
+    }
+    .m10-sheet {
+      background: #fffaf4;
+      border: 1px solid rgba(28, 20, 17, 0.2);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-top: -1px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ============================================================
+       MODEL 11: Vertical Book-Index / Bookmark Rail
+       ============================================================ */
+    .m11-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(24px, 5vw, 56px);
+      flex-wrap: wrap;
+    }
+    .m11-title {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    .m11-rail {
+      display: flex;
+      flex-direction: column;
+      border-left: 1.5px solid var(--line);
+      padding-left: 16px;
+      gap: 6px;
+    }
+    .m11-rail button {
+      position: relative;
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 4px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .m11-rail button::before {
+      content: "";
+      position: absolute;
+      left: -17.5px;
+      top: 50%;
+      width: 2.5px;
+      height: 0%;
+      background: var(--accent);
+      transform: translateY(-50%);
+      transition: height 0.22s ease;
+    }
+    .m11-rail button:hover { color: var(--ink); transform: translateX(3px); }
+    .m11-rail button.is-active { color: var(--ink); }
+    .m11-rail button.is-active::before { height: 78%; }
+
+    /* ============================================================
+       MODEL 12: Click-to-Cycle Heading Badge (Tanpa Menu)
+       ============================================================ */
+    .m12-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 24px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(28, 20, 17, 0.18);
+      background: transparent;
+      color: var(--ink);
+      font-family: Georgia, serif;
+      font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .m12-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .m12-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <header class="page-head">
+    <h1>Testing — Alternatif Fitur Portofolio</h1>
+    <div style="display:flex;gap:16px;align-items:center;">
+      <a class="back-link" href="gallery.html">Gallery 3D + Infinite Drag →</a>
+      <a class="back-link" href="../index.html">← Kembali ke Portofolio Utama</a>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Model 1 -->
+    <section class="demo-box" data-demo="1">
+      <div class="demo-meta">
+        <strong>Model 1 — Editorial Underline + Counter (Recommended)</strong>
+        <span>Clean, tanpa kotak pill, cocok sama gaya nesilnoble</span>
+      </div>
+      <h2 class="demo-heading">Portofolio</h2>
+      <div class="tabs-m1" role="tablist">
+        <button type="button" class="is-active" data-tab="Projects">Projects<sup>03</sup></button>
+        <button type="button" data-tab="Certificates">Certificates<sup>04</sup></button>
+        <button type="button" data-tab="Awards">Awards<sup>02</sup></button>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 2 -->
+    <section class="demo-box" data-demo="2">
+      <div class="demo-meta">
+        <strong>Model 2 — Large Editorial Typography</strong>
+        <span>Tipografi serif besar ala majalah, pemisah garis miring</span>
+      </div>
+      <div class="tabs-m2" role="tablist">
+        <button type="button" class="is-active" data-tab="Projects">Projects</button>
+        <span class="sep">/</span>
+        <button type="button" data-tab="Certificates">Certificates</button>
+        <span class="sep">/</span>
+        <button type="button" data-tab="Awards">Awards</button>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 3 -->
+    <section class="demo-box" data-demo="3">
+      <div class="demo-meta">
+        <strong>Model 3 — Mono Dot Indicator</strong>
+        <span>Minimalis tech-editorial dengan titik aksen oranye #ef5533</span>
+      </div>
+      <h2 class="demo-heading">Portofolio</h2>
+      <div class="tabs-m3" role="tablist">
+        <button type="button" class="is-active" data-tab="Projects"><span class="dot"></span>Projects</button>
+        <button type="button" data-tab="Certificates"><span class="dot"></span>Certificates</button>
+        <button type="button" data-tab="Awards"><span class="dot"></span>Awards</button>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 4 -->
+    <section class="demo-box" data-demo="4">
+      <div class="demo-meta">
+        <strong>Model 4 — Dark Capsule Pill</strong>
+        <span>Kapsul gelap #1c1411 kontras di atas krem #f3e0ca</span>
+      </div>
+      <h2 class="demo-heading">Portofolio</h2>
+      <div class="tabs-m4" role="tablist">
+        <button type="button" class="is-active" data-tab="Projects">Projects</button>
+        <button type="button" data-tab="Certificates">Certificates</button>
+        <button type="button" data-tab="Awards">Awards</button>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 5 -->
+    <section class="demo-box" data-demo="5">
+      <div class="demo-meta">
+        <strong>Model 5 — Architectural Outline Tabs</strong>
+        <span>Border tegas #1c1411 gaya editorial print, tanpa efek rounded pill</span>
+      </div>
+      <h2 class="demo-heading">Portofolio</h2>
+      <div class="tabs-m5" role="tablist">
+        <button type="button" class="is-active" data-tab="Projects">Projects</button>
+        <button type="button" data-tab="Certificates">Certificates</button>
+        <button type="button" data-tab="Awards">Awards</button>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 6 -->
+    <section class="demo-box" data-demo="6">
+      <div class="demo-meta">
+        <strong>Model 6 — Index Numbered Row (01 / 02 / 03)</strong>
+        <span>Nomor indeks mono kecil di depan label, badge oranye di tab aktif</span>
+      </div>
+      <h2 class="demo-heading">Portofolio</h2>
+      <div class="tabs-m6" role="tablist">
+        <button type="button" class="is-active" data-tab="Projects"><span class="num">01</span>Projects</button>
+        <button type="button" data-tab="Certificates"><span class="num">02</span>Certificates</button>
+        <button type="button" data-tab="Awards"><span class="num">03</span>Awards</button>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 7 -->
+    <section class="demo-box" data-demo="7">
+      <div class="demo-meta">
+        <strong>Model 7 — Subtle Warm Chips</strong>
+        <span>Tanpa kotak luar, chip ringan menyatu dengan krem + outline oranye saat aktif</span>
+      </div>
+      <h2 class="demo-heading">Portofolio</h2>
+      <div class="tabs-m7" role="tablist">
+        <button type="button" class="is-active" data-tab="Projects">Projects</button>
+        <button type="button" data-tab="Certificates">Certificates</button>
+        <button type="button" data-tab="Awards">Awards</button>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 8 -->
+    <section class="demo-box" data-demo="8">
+      <div class="demo-meta">
+        <strong>Model 8 — Editorial Arrow Switcher</strong>
+        <span>Tipografi serif elegan dengan panah oranye → yang muncul di tab aktif</span>
+      </div>
+      <h2 class="demo-heading">Portofolio</h2>
+      <div class="tabs-m8" role="tablist">
+        <button type="button" class="is-active" data-tab="Projects"><span class="arr">→</span>Projects</button>
+        <button type="button" data-tab="Certificates"><span class="arr">→</span>Certificates</button>
+        <button type="button" data-tab="Awards"><span class="arr">→</span>Awards</button>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 9 -->
+    <section class="demo-box" data-demo="9">
+      <div class="demo-meta">
+        <strong>Model 9 — Inline Editorial Dropdown (Bukan Navbar)</strong>
+        <span>Kalimat editorial yang kata terakhirnya bisa diklik untuk ganti kategori</span>
+      </div>
+      <div class="m9-wrap" id="m9Wrap">
+        <span>Selected</span>
+        <button type="button" class="m9-trigger" id="m9Trigger">
+          <span id="m9Label">Projects</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="m9-menu" role="listbox">
+          <button type="button" class="is-active" data-tab="Projects">Projects <span>03</span></button>
+          <button type="button" data-tab="Certificates">Certificates <span>04</span></button>
+          <button type="button" data-tab="Awards">Awards <span>02</span></button>
+        </div>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 10 -->
+    <section class="demo-box" data-demo="10">
+      <div class="demo-meta">
+        <strong>Model 10 — Archival Folder Tabs (Menyatu dengan Kartu)</strong>
+        <span>Bukan navbar melayang, melainkan folder arsip yang langsung menyatu ke area kartu</span>
+      </div>
+      <h2 class="demo-heading">Portofolio</h2>
+      <div class="m10-wrap">
+        <div class="m10-folders" role="tablist">
+          <button type="button" class="is-active" data-tab="Projects">Projects</button>
+          <button type="button" data-tab="Certificates">Certificates</button>
+          <button type="button" data-tab="Awards">Awards</button>
+        </div>
+        <div class="m10-sheet">Area kartu <strong id="m10SheetName">Projects</strong> langsung menempel di bawah tab folder ini</div>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 11 -->
+    <section class="demo-box" data-demo="11">
+      <div class="demo-meta">
+        <strong>Model 11 — Vertical Book-Index Rail</strong>
+        <span>Daftar isi vertikal di sebelah judul (bukan bar horizontal)</span>
+      </div>
+      <div class="m11-wrap">
+        <h2 class="m11-title">Portofolio</h2>
+        <div class="m11-rail" role="tablist">
+          <button type="button" class="is-active" data-tab="Projects">01 · Projects</button>
+          <button type="button" data-tab="Certificates">02 · Certificates</button>
+          <button type="button" data-tab="Awards">03 · Awards</button>
+        </div>
+      </div>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+
+    <!-- Model 12 -->
+    <section class="demo-box" data-demo="12">
+      <div class="demo-meta">
+        <strong>Model 12 — Click-to-Cycle Heading (Tanpa Daftar Tab)</strong>
+        <span>Klik tombol untuk berputar: Projects → Certificates → Awards</span>
+      </div>
+      <button type="button" class="m12-btn" id="m12Btn">
+        <span id="m12Label">Projects</span>
+        <span class="m12-pill" id="m12Next">Next: Certificates ↻</span>
+      </button>
+      <div class="demo-status">Aktif: <strong>Projects</strong></div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.demo-box').forEach((box) => {
+      const btns = box.querySelectorAll('[role="tablist"] button');
+      const status = box.querySelector('.demo-status strong');
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          if (status) status.textContent = btn.dataset.tab || btn.textContent.trim();
+          const sheet = box.querySelector('#m10SheetName');
+          if (sheet) sheet.textContent = btn.dataset.tab;
+        });
+      });
+    });
+
+    // Model 9 dropdown
+    const m9Wrap = document.getElementById('m9Wrap');
+    const m9Trigger = document.getElementById('m9Trigger');
+    const m9Label = document.getElementById('m9Label');
+    m9Trigger?.addEventListener('click', () => m9Wrap.classList.toggle('is-open'));
+    m9Wrap?.querySelectorAll('.m9-menu button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        m9Wrap.querySelectorAll('.m9-menu button').forEach((b) => b.classList.toggle('is-active', b === btn));
+        m9Label.textContent = btn.dataset.tab;
+        m9Wrap.closest('.demo-box').querySelector('.demo-status strong').textContent = btn.dataset.tab;
+        m9Wrap.classList.remove('is-open');
+      });
+    });
+
+    // Model 12 cycle button
+    const m12Order = ['Projects', 'Certificates', 'Awards'];
+    let m12Idx = 0;
+    const m12Btn = document.getElementById('m12Btn');
+    m12Btn?.addEventListener('click', () => {
+      m12Idx = (m12Idx + 1) % m12Order.length;
+      const cur = m12Order[m12Idx];
+      const next = m12Order[(m12Idx + 1) % m12Order.length];
+      document.getElementById('m12Label').textContent = cur;
+      document.getElementById('m12Next').textContent = `Next: ${next} ↻`;
+      m12Btn.closest('.demo-box').querySelector('.demo-status strong').textContent = cur;
+    });
+  </script>
+</body>
+</html>
